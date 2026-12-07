@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="100" fill="#100b1d"/>
+<rect x="30" y="30" width="452" height="452" rx="90" fill="#8b5cf6"/>
+<text x="256" y="330" font-size="260" text-anchor="middle" fill="white">♫</text>
+</svg>

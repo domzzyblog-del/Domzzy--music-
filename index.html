@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100b1d">
+<title>DOMZZY MUSIC</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#0b0910;--panel:#171222;--purple:#a78bfa;--muted:#aaa2b8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#26143d,#0b0910 55%);color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+main{max-width:680px;margin:auto;padding:22px 16px 40px}.brand{display:flex;align-items:center;gap:14px;margin:12px 0 24px}
+.logo{width:62px;height:62px;border-radius:19px;background:linear-gradient(135deg,#a855f7,#4c1d95);display:grid;place-items:center;font-size:30px;box-shadow:0 0 28px #8b5cf655}
+h1{font-size:25px;letter-spacing:1.5px;margin:0}.tag{color:var(--muted);font-size:12px;letter-spacing:2px;margin-top:5px}
+.panel{background:#171222eF;border:1px solid #ffffff14;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0005}
+h2{font-size:17px;margin:0 0 14px}.actions{display:flex;gap:10px;flex-wrap:wrap}
+button,.filebtn{border:0;border-radius:14px;padding:12px 16px;background:#8b5cf6;color:white;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:#302541;color:#eee}.filebtn input{display:none}
+#tracks{list-style:none;padding:0;margin:0}.track{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ffffff12}.track:last-child{border:0}
+.trackname{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}.track small{display:block;color:var(--muted);margin-top:4px}
+.track button{padding:9px 12px}.empty{color:var(--muted);font-size:14px;line-height:1.5}
+.now{font-size:14px;color:#ddd;min-height:20px;margin:6px 0 14px;overflow-wrap:anywhere}
+audio{width:100%;accent-color:#a78bfa}.hint{font-size:12px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:#81788d;font-size:12px;margin:24px 0}
+</style>
+</head>
+<body>
+<main>
+<header class="brand"><div class="logo">♫</div><div><h1>DOMZZY MUSIC</h1><div class="tag">YOUR MUSIC. YOUR STYLE.</div></div></header>
+<section class="panel">
+<h2>🎧 Teď hraje</h2><div class="now" id="now">Vyber si písničku ze seznamu.</div>
+<audio id="player" controls preload="metadata"></audio>
+</section>
+<section class="panel">
+<h2>🎵 Moje hudba</h2>
+<div class="actions">
+<label class="filebtn">＋ Přidat MP3<input id="picker" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple></label>
+<button class="secondary" id="clear">Vymazat seznam</button>
+</div>
+<ul id="tracks"></ul>
+<p class="empty" id="empty">Zatím tu nejsou žádné písničky. Klepni na „Přidat MP3“ a vyber hudbu ze svého telefonu.</p>
+<p class="hint">Skladby zůstávají v tomto seznamu jen během otevřené relace. Po opětovném otevření aplikace je můžeš znovu vybrat.</p>
+</section>
+<footer>DOMZZY MUSIC • vlastní hudební přehrávač</footer>
+</main>
+<script>
+const picker=document.getElementById('picker'), list=document.getElementById('tracks'), player=document.getElementById('player'), now=document.getElementById('now'), empty=document.getElementById('empty');
+let songs=[], currentUrl=null;
+function render(){
+ list.innerHTML=''; empty.hidden=songs.length>0;
+ songs.forEach((song,i)=>{
+  const li=document.createElement('li');li.className='track';
+  const name=document.createElement('div');name.className='trackname';name.textContent=song.name;
+  const play=document.createElement('button');play.textContent='▶';play.setAttribute('aria-label','Přehrát '+song.name);play.onclick=()=>playSong(i);
+  li.append(name,play);list.append(li);
+ });
+}
+function playSong(i){
+ const song=songs[i];if(!song)return;
+ if(currentUrl)URL.revokeObjectURL(currentUrl);
+ currentUrl=URL.createObjectURL(song.file);player.src=currentUrl;player.play().catch(()=>{});
+ now.textContent=song.name;
+}
+picker.addEventListener('change',e=>{
+ for(const file of e.target.files){if(file.type.startsWith('audio/')||/\.(mp3|m4a|wav|ogg|flac)$/i.test(file.name))songs.push({name:file.name,file});}
+ render();e.target.value='';
+});
+document.getElementById('clear').onclick=()=>{
+ player.pause();player.removeAttribute('src');player.load();if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=null;songs=[];now.textContent='Vyber si písničku ze seznamu.';render();
+};
+player.addEventListener('ended',()=>{
+ const i=songs.findIndex(s=>s.name===now.textContent);
+ if(i>=0&&i+1<songs.length)playSong(i+1);
+});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+render();
+</script>
+</body></html>
